@@ -625,12 +625,16 @@ function totalOf(c){return KEYS.reduce((a,k)=>a+(c[k]||0),0)}
 function buildReport(mode,c){
   const category=mode==='НН'?'Ненаходы':'Перезаклады';
   const f=k=>c[k]||0;
-  const line=l=>`0.3-${f(l+'3')}/0.5-${f(l+'5')}/1.0-${f(l+'1')}`;
+  const line=l=>[['3','0.3'],['5','0.5'],['1','1.0']].filter(([k])=>f(l+k)>0).map(([k,lab])=>`${lab}-${f(l+k)}`).join('/')||'0';
   const total=totalOf(c);
   const s3=LOCATIONS.reduce((a,o)=>a+f(o.l+'3'),0);
   const s5=LOCATIONS.reduce((a,o)=>a+f(o.l+'5'),0);
   const s1=LOCATIONS.reduce((a,o)=>a+f(o.l+'1'),0);
-  const text=`${category}: ${total}\nCapa: ${line('с')}\nАлмата: ${line('а')}\nБайк: ${line('б')}\nЕсиль: ${line('е')}\nСарайшик: ${line('ш')}\nНура: ${line('н')}\n0.3: ${s3}\n0.5: ${s5}\n1.0: ${s1}`;
+  const locLines=[['Capa','с'],['Алмата','а'],['Байк','б'],['Есиль','е'],['Сарайшик','ш'],['Нура','н']]
+    .map(([name,l])=>[name,line(l)]).filter(([,v])=>v!=='0')
+    .map(([name,v])=>`${name}: ${v}`);
+  const sizeLines=[['0.3',s3],['0.5',s5],['1.0',s1]].filter(([,v])=>v>0).map(([lab,v])=>`${lab}: ${v}`);
+  const text=[`${category}: ${total}`,...locLines,...sizeLines].join('\n');
   return{category,total,s3,s5,s1,text};
 }
 
